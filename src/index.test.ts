@@ -52,6 +52,11 @@ describe('describeAnswer', () => {
       'NOT approved',
     )
   })
+  it('says the agent was stopped, not that an answer may still come', () => {
+    const told = describeAnswer('confirm', ask({ answered: false, status: 'stopped', value: null, approved: false }))
+    expect(told).toContain('stopped in Pushary')
+    expect(told).not.toContain('No answer')
+  })
   it('select/input returns the value', () => {
     expect(describeAnswer('select', ask({ type: 'select', value: 'B' }))).toContain('B')
     expect(describeAnswer('input', ask({ type: 'input', value: 'ship monday' }))).toContain('ship monday')

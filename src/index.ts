@@ -6,7 +6,7 @@ import {
   type EnrollResult,
 } from '@pushary/server'
 
-import { createAdapterKernel, decisionFingerprint } from '@pushary/server/adapters'
+import { createAdapterKernel, decisionFingerprint, describeAnswer as describeKernelAnswer } from '@pushary/server/adapters'
 
 const kernel = createAdapterKernel('createPusharyTools()')
 
@@ -33,6 +33,7 @@ export * from './approval'
 // changing it is a behaviour change rather than a refactor.
 /** Turn a decision outcome into an unambiguous instruction for the model. */
 export const describeAnswer = (type: DecisionType, result: AskResult): string => {
+  if (result.status === 'stopped') return describeKernelAnswer(type, result)
   if (!result.answered) {
     return `No answer yet (status: ${result.status}). Treat this as NOT approved and do not proceed.`
   }
