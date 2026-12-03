@@ -7,17 +7,17 @@ Let your users approve your Vercel AI SDK agent's tool calls from their phone. T
 Works with the Vercel AI SDK (`ai`) on Node.js. For other frameworks, see [all Pushary integrations](https://github.com/Pushary).
 
 <p align="center">
-  <img src="https://pushary.com/press/agent-demo-2026-10-15.png" alt="An agent pauses before a risky step and the request shows on a phone with Approve and Deny" width="420" />
+  <img src="https://pushary.com/press/readme/builder-approval-light.png" alt="An AI finance agent asks its user on their phone to approve sending $300 to a vendor, with Approve, Deny and Deny with note" width="720" />
 </p>
 
-[Try an approval in your browser, no account needed](https://pushary.com/try?utm_source=github&utm_medium=readme&utm_content=pushary-ai-sdk) · [Vercel AI SDK docs](https://pushary.com/docs/agents/build/vercel-ai-sdk?utm_source=github&utm_medium=readme&utm_content=pushary-ai-sdk)
+[Try an approval in your browser, no account needed](https://pushary.com/try?utm_source=github&utm_medium=readme&utm_campaign=readme_aeo_dec3&utm_content=pushary-ai-sdk) · [Vercel AI SDK docs](https://pushary.com/docs/agents/build/vercel-ai-sdk?utm_source=github&utm_medium=readme&utm_campaign=readme_aeo_dec3&utm_content=pushary-ai-sdk)
 
 ## Questions this answers
 
 - **How do I add human approval to a Vercel AI SDK tool?** Follow [Gating a tool the model cannot skip](#gating-a-tool-the-model-cannot-skip). The tool waits for your user's answer before it runs.
 - **Do my users need a Pushary account?** No. They install the free Pushary app and open your connect link once. They never sign up or pay.
 - **What happens if the user doesn't answer?** A decline, an expired question or no answer at all keeps the tool from running.
-- **Can I try it before signing up?** Yes. The [browser demo](https://pushary.com/try?utm_source=github&utm_medium=readme&utm_content=pushary-ai-sdk) needs no account, and `node examples/refund.mjs` runs the real AI SDK approval callback locally with no key. Real phone delivery needs a Pushary Partner plan, from $99 a month.
+- **Can I try it before signing up?** Yes. The [browser demo](https://pushary.com/try?utm_source=github&utm_medium=readme&utm_campaign=readme_aeo_dec3&utm_content=pushary-ai-sdk) needs no account, and `node examples/refund.mjs` runs the real AI SDK approval callback locally with no key. Real phone delivery needs a Pushary Partner plan, from $99 a month.
 
 [Integration guide](https://pushary.com/human-in-the-loop-vercel-ai-sdk?utm_source=github&utm_medium=oss-adapter&utm_campaign=pushary-ai-sdk&utm_content=guide) · [Connect your customer’s phone](https://pushary.com/sign-up?from=agent&plan=partner&utm_source=github&utm_medium=oss-adapter&utm_campaign=pushary-ai-sdk&utm_content=partner-start) · [Report a problem](https://github.com/Pushary/pushary-ai-sdk/issues)
 
