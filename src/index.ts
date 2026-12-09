@@ -2,6 +2,7 @@ import type { ToolSet } from 'ai'
 import { z } from 'zod'
 import {
   type AskResult,
+  type DecisionFallback,
   type DecisionType,
   type EnrollResult,
 } from '@pushary/server'
@@ -24,6 +25,8 @@ export interface PusharyToolsConfig {
   readonly timeoutMs?: number
   /** Override the API base URL (tests / self-host). */
   readonly baseUrl?: string
+  /** Also ask this backup person if the end user has not answered: one end user (`externalId`) or a `team` target, after `afterSeconds`. */
+  readonly fallback?: DecisionFallback
 }
 
 export * from './approval'
@@ -99,6 +102,7 @@ export const createPusharyTools = (config: PusharyToolsConfig): ToolSet => {
         externalId,
         agentName: config.agentName,
         timeoutMs: config.timeoutMs,
+        ...(config.fallback ? { fallback: config.fallback } : {}),
         // Keyed to this specific tool call: a provider-level retry of the same call
         // dedupes, while two distinct askHuman calls (even with identical text) stay
         // separate decisions that each reach the human.

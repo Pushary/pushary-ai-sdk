@@ -171,7 +171,7 @@ Run `npm run test:restart` with Node.js 22.13 or later (tested on 24.3) to check
 
 ### `createPusharyTools(config)`
 
-`config`: `{ apiKey, externalId, agentName?, timeoutMs?, baseUrl? }`. Returns `{ askHuman }`, a tool you pass to `generateText` / `streamText`. Merge it with your own tools:
+`config`: `{ apiKey, externalId, agentName?, timeoutMs?, baseUrl?, fallback? }`. `fallback` also asks a backup person if the end user has not answered, for example `{ team: { targetKind: 'role', targetRole: 'admin' }, afterSeconds: 300 }`. Returns `{ askHuman }`, a tool you pass to `generateText` / `streamText`. Merge it with your own tools:
 
 ```ts
 tools: { ...createPusharyTools({ apiKey, externalId }), ...myOtherTools }

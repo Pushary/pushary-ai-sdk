@@ -86,6 +86,17 @@ describe('createPusharyTools', () => {
     expect(out).toContain('APPROVED')
   })
 
+  it('askHuman sends the configured backup person, and none when unset', async () => {
+    const fallback = { team: { targetKind: 'role', targetRole: 'admin' }, afterSeconds: 300 } as const
+    const answered = () => ({ json: { decisionId: 'd', status: 'answered', answered: true, value: 'yes', type: 'confirm' } })
+    const calls = installFetch([answered, answered])
+    const ctx = { messages: [], toolCallId: 't1' } as never
+    await createPusharyTools({ apiKey: 'pk_x.sk_y', externalId: 'user_9', fallback }).askHuman.execute!({ question: 'Refund?', type: 'confirm' }, ctx)
+    await createPusharyTools({ apiKey: 'pk_x.sk_y', externalId: 'user_9' }).askHuman.execute!({ question: 'Refund?', type: 'confirm' }, ctx)
+    expect(calls[0].body?.fallback).toEqual(fallback)
+    expect(calls[1].body).not.toHaveProperty('fallback')
+  })
+
   it('a declined confirm tells the model not to proceed', async () => {
     installFetch([
       () => ({ json: { decisionId: 'd', status: 'pending', answered: false, type: 'confirm' } }),
