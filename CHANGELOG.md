@@ -1,5 +1,16 @@
 # Changelog
 
+## 0.5.2
+
+Security: an earlier yes can no longer approve a new tool call that arrives with the same id. Some models repeat tool call ids. Kimi names a call `functions.refund:0` or `refund:0`, so a second conversation can bring back the same id for the same action. Pushary then returned the stored answer: nobody was asked, and after a yes the tool ran. If your agent uses such a model, upgrade now.
+
+- Affected: `pusharyApproval` and `pusharyToolApproval` without a `sessionId`, from 0.2.0 to 0.5.1, and the `askHuman` tool from `createPusharyTools`, from 0.1.1 to 0.5.1. The person, the tool and the input had to match. Before 0.3.0 the input did not have to. A stored answer lasts as long as the decision is kept on Partner Launch, Growth and Scale, and 24 hours on other plans.
+- Also affected, with any model: `askHuman` in 0.1.0. It reused an answer when the person, the question and the number of messages were the same.
+- Not affected otherwise: agents that only use OpenAI, Anthropic or Google models. Those give every call a unique id.
+- Every tool call now gets its own question unless you pass a `sessionId`.
+- `createPusharyTools` takes `sessionId` too.
+- If your app replays a run, for example from saved messages or in a durable workflow, the person is now asked again. Pass `sessionId` to reuse the answers that run already got. Use an id that belongs to that one run, not to the chat or the customer.
+
 ## 0.5.1
 
 README: if your customer misses the push, Pushary can call them and take a spoken yes or no, with the call minutes each Partner tier includes. The package description says so too. No code changes.

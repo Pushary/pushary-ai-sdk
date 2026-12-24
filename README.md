@@ -103,7 +103,7 @@ The integration code is MIT-licensed; real phone delivery uses the hosted Pushar
 
 - **No answer means no.** A declined, expired, or unanswered `confirm` is reported to the model as "not approved, do not proceed." Approval only happens on an explicit yes.
 - **Bounded wait.** Each ask waits up to 55 seconds by default (`timeoutMs`). A later answer does not restart that completed request. For delayed answers, use the saved-message recipe below or your existing workflow runner.
-- **No double-asks on retry.** A retried step reuses the same decision instead of paging the human twice.
+- **One question per call.** Every tool call gets its own question, even when the model repeats a tool call id from an earlier conversation. To reuse the answers when you replay a run, pass `sessionId`.
 
 ## Gating a tool the model cannot skip
 
@@ -143,8 +143,13 @@ const { text } = await generateText({
 ```
 
 A denial, an expiry, or nobody answering all come back denied and the tool does not
-run. The decision is keyed on the tool call, so a provider-level retry resolves to the
-same decision instead of asking twice.
+run.
+
+Every tool call gets its own question, even when the model repeats a tool call id from
+an earlier conversation, as Kimi does with ids like `functions.refund:0`. If your app
+replays a run, for example from saved messages after a crash, the person is asked again.
+Pass `sessionId` to reuse the answers that run already got. Use an id that belongs to
+that one run, not to the chat or the customer.
 
 For a multi-tenant product, resolve the end-user per call:
 
@@ -158,7 +163,7 @@ basic ask tool, which works from `ai@5` on.
 
 ## Runtime and approval boundaries
 
-Set `policy: false` when a person must always decide. A trusted `subject` resolver can provide the action target, parameters, and presentation. Recipient identity comes from your authenticated application, never from model-supplied arguments. Tool retries keep their review only while the recipient and complete proposed action remain identical.
+Set `policy: false` when a person must always decide. A trusted `subject` resolver can provide the action target, parameters, and presentation. Recipient identity comes from your authenticated application, never from model-supplied arguments. With a `sessionId`, a replayed call keeps its review only while the recipient and complete proposed action remain identical.
 
 Run `npm run build` then `node examples/refund.mjs` for a real AI SDK 7 execution with simulated approval responses; `--live` enrolls your test phone while the refund remains simulated. This request-time gate is bounded by its timeout. For answers arriving later, persist the AI SDK's pending approval and messages in your application and resume them only after verifying the matching decision. This package does not add a durable runner.
 
@@ -174,7 +179,7 @@ Run `npm run test:restart` with Node.js 22.13 or later (tested on 24.3) to check
 
 ### `createPusharyTools(config)`
 
-`config`: `{ apiKey, externalId, agentName?, timeoutMs?, baseUrl?, fallback? }`. `fallback` also asks a backup person if the end user has not answered, for example `{ team: { targetKind: 'role', targetRole: 'admin' }, afterSeconds: 300 }`. Returns `{ askHuman }`, a tool you pass to `generateText` / `streamText`. Merge it with your own tools:
+`config`: `{ apiKey, externalId, agentName?, timeoutMs?, baseUrl?, fallback?, sessionId? }`. `fallback` also asks a backup person if the end user has not answered, for example `{ team: { targetKind: 'role', targetRole: 'admin' }, afterSeconds: 300 }`. `sessionId` is your own id for one run: pass it to reuse the answers that run already got when you replay it. Returns `{ askHuman }`, a tool you pass to `generateText` / `streamText`. Merge it with your own tools:
 
 ```ts
 tools: { ...createPusharyTools({ apiKey, externalId }), ...myOtherTools }

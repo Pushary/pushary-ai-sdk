@@ -1,6 +1,6 @@
 {
   "name": "@pushary/ai-sdk",
-  "version": "0.5.1",
+  "version": "0.5.2",
   "description": "Phone approvals for Vercel AI SDK agents. Your agent asks, your user taps Approve or Deny. Miss the push and Pushary can call them.",
   "author": "Pushary <business@pushary.com>",
   "homepage": "https://pushary.com/human-in-the-loop-vercel-ai-sdk",

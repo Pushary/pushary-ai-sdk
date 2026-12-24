@@ -9,6 +9,7 @@
 
 import { createAdapterKernel, renderApprovalQuestion, type PusharyGateConfig } from '@pushary/server/adapters'
 import type { DecisionSubject } from '@pushary/server'
+import { sessionOf } from './call-session'
 
 /**
  * A tool approval outcome, structurally assignable to the AI SDK's
@@ -43,8 +44,9 @@ export interface PusharyApprovalConfig extends PusharyGateConfig {
   /** Builds the question the human sees. Defaults to the tool name plus its input. */
   readonly question?: ToolCallResolver<string>
   /**
-   * Groups one run's calls for idempotency. Tool call ids are already unique per
-   * call, so this only matters if you replay a run under ids you minted yourself.
+   * Your own id for this run, never reused for another one. A replay of the run then
+   * reuses the answers it already got. Without it, every tool call gets its own
+   * question, even when the model repeats a tool call id from another conversation.
    */
   readonly sessionId?: string
   readonly subject?: ToolCallResolver<Omit<DecisionSubject, 'toolName' | 'approvalUrl'>>
@@ -68,14 +70,14 @@ const gateFor = (config: PusharyApprovalConfig) => {
   const buildQuestion =
     config.question ?? ((call: GatedToolCall) => renderApprovalQuestion(call.toolName, call.input))
 
-  return async (toolCall: GatedToolCall): Promise<PusharyApprovalStatus> => {
+  return async (toolCall: GatedToolCall, sessionId: string): Promise<PusharyApprovalStatus> => {
     const configured =
       typeof config.externalId === 'function' ? config.externalId(toolCall) : config.externalId
     const decision = await gate({
       ...config.subject?.(toolCall),
       toolName: toolCall.toolName,
       callId: toolCall.toolCallId,
-      sessionId: config.sessionId ?? '',
+      sessionId,
       question: buildQuestion(toolCall),
       externalId: kernel.requireExternalId(configured),
       // Lets a rule decide on the call's arguments and not only its name. The
@@ -108,7 +110,7 @@ export const pusharyApproval = (config: PusharyApprovalConfig): PusharyApprovalP
 
   return async ({ toolCall }) => {
     if (gated && !gated.has(toolCall.toolName)) return { type: 'not-applicable' }
-    return ask(toolCall)
+    return ask(toolCall, sessionOf(toolCall, config.sessionId))
   }
 }
 
@@ -134,6 +136,9 @@ export const pusharyToolApproval = <TInput = unknown>(
 ): PusharySingleToolApproval<TInput> => {
   const ask = gateFor(config)
 
-  return (input, { toolCallId }) =>
-    ask({ toolCallId, toolName: config.toolName, input })
+  return (input, options) =>
+    ask(
+      { toolCallId: options.toolCallId, toolName: config.toolName, input },
+      sessionOf(options, config.sessionId),
+    )
 }

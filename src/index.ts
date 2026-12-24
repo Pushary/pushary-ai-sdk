@@ -8,6 +8,7 @@ import {
 } from '@pushary/server'
 
 import { createAdapterKernel, decisionFingerprint, describeAnswer as describeKernelAnswer } from '@pushary/server/adapters'
+import { sessionOf } from './call-session'
 
 const kernel = createAdapterKernel('createPusharyTools()')
 
@@ -27,6 +28,8 @@ export interface PusharyToolsConfig {
   readonly baseUrl?: string
   /** Also ask this backup person if the end user has not answered: one end user (`externalId`) or a `team` target, after `afterSeconds`. */
   readonly fallback?: DecisionFallback
+  /** Your own id for this run, never reused for another one. A replay of the run then reuses the answers it already got. */
+  readonly sessionId?: string
 }
 
 export * from './approval'
@@ -93,7 +96,7 @@ export const createPusharyTools = (config: PusharyToolsConfig): ToolSet => {
     inputSchema: askInputSchema,
     execute: async (
       { question, type, options }: AskInput,
-      { toolCallId }: { toolCallId: string },
+      call: { toolCallId: string },
     ): Promise<string> => {
       const result = await client.decisions.ask({
         question,
@@ -103,10 +106,14 @@ export const createPusharyTools = (config: PusharyToolsConfig): ToolSet => {
         agentName: config.agentName,
         timeoutMs: config.timeoutMs,
         ...(config.fallback ? { fallback: config.fallback } : {}),
-        // Keyed to this specific tool call: a provider-level retry of the same call
-        // dedupes, while two distinct askHuman calls (even with identical text) stay
-        // separate decisions that each reach the human.
-        idempotencyKey: decisionFingerprint({ externalId, toolCallId, question, type, options }),
+        idempotencyKey: decisionFingerprint({
+          externalId,
+          sessionId: sessionOf(call, config.sessionId),
+          toolCallId: call.toolCallId,
+          question,
+          type,
+          options,
+        }),
       })
       return describeAnswer(type, result)
     },
