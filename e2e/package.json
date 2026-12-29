@@ -1,0 +1,25 @@
+{
+  "name": "pushary-ai-sdk-e2e",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "package": "cd .. && npm run build && npm pack --pack-destination e2e && cd e2e && npm install --no-save ./pushary-ai-sdk-*.tgz",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@ai-sdk/workflow": "^2.0.105",
+    "ai": "^7.1.0",
+    "workflow": "^5.1.0",
+    "zod": "^4.1.8"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@workflow/vitest": "^5.0.0",
+    "typescript": "^5.9.0",
+    "vitest": "^5.1.2"
+  }
+}

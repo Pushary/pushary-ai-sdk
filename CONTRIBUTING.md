@@ -12,7 +12,7 @@ and framework versions, your OS, expected behavior, and a minimal reproduction.
 Never include API keys, enrollment links, customer data, or private transcripts.
 
 For a JavaScript adapter, run `npm install`, `npm run typecheck`, `npm test`, and
-`npm run build` in your clone. Follow the README for Python or plugin-specific
+`npm run build` in your clone. For the AI SDK's WorkflowAgent tests, run `npm run test:e2e`. Follow the README for Python or plugin-specific
 setup. Documentation changes should have working links and commands you tried.
 
 ## How your patch ships

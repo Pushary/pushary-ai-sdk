@@ -1,6 +1,6 @@
 {
   "name": "@pushary/ai-sdk",
-  "version": "0.5.2",
+  "version": "0.6.0",
   "description": "Phone approvals for Vercel AI SDK agents. Your agent asks, your user taps Approve or Deny. Miss the push and Pushary can call them.",
   "author": "Pushary <business@pushary.com>",
   "homepage": "https://pushary.com/human-in-the-loop-vercel-ai-sdk",
@@ -21,6 +21,16 @@
       "types": "./dist/index.d.ts",
       "import": "./dist/index.js",
       "require": "./dist/index.cjs"
+    },
+    "./workflow": {
+      "import": {
+        "types": "./dist/workflow.d.ts",
+        "default": "./dist/workflow.js"
+      },
+      "require": {
+        "types": "./dist/workflow.d.cts",
+        "default": "./dist/workflow.cjs"
+      }
     }
   },
   "files": [
@@ -38,6 +48,7 @@
     "dev": "tsup --watch",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
+    "test:e2e": "cd e2e && npm install --no-audit --no-fund && npm run package && npm run typecheck && npm test",
     "test:restart": "node examples/delayed-review.mjs",
     "clean": "rm -rf dist",
     "prepublishOnly": "npm run build && npm run typecheck"
@@ -47,7 +58,13 @@
   },
   "peerDependencies": {
     "ai": ">=5.0.0",
-    "zod": ">=3.23.0"
+    "zod": ">=3.23.0",
+    "workflow": "*"
+  },
+  "peerDependenciesMeta": {
+    "workflow": {
+      "optional": true
+    }
   },
   "devDependencies": {
     "@types/node": "^20.0.0",
@@ -55,7 +72,8 @@
     "tsup": "^8.0.0",
     "typescript": "^5.0.0",
     "vitest": "^2.1.0",
-    "zod": "^3.23.0"
+    "zod": "^3.23.0",
+    "workflow": "^5.0.0"
   },
   "publishConfig": {
     "access": "public"

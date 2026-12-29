@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.0
+
+`pusharyWorkflowApproval` from `@pushary/ai-sdk/workflow`: gate a `WorkflowAgent` on a real person. The run sleeps until they answer, up to 24 hours, and survives restarts. Needs `@ai-sdk/workflow` 2.0.105 or later, because earlier versions ignore `toolApproval` and run the tool without asking, and `workflow` 5. Nothing changes for existing imports, and `workflow` is an optional peer dependency.
+
 ## 0.5.2
 
 Security: an earlier yes can no longer approve a new tool call that arrives with the same id. Some models repeat tool call ids. Kimi names a call `functions.refund:0` or `refund:0`, so a second conversation can bring back the same id for the same action. Pushary then returned the stored answer: nobody was asked, and after a yes the tool ran. If your agent uses such a model, upgrade now.

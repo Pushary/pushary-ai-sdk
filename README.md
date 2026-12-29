@@ -162,11 +162,63 @@ Use `ai@7` for the `toolApproval` gate examples above. This API is absent from
 `ai@5.0.0` and `ai@6.0.0`; the package's `ai >= 5.0.0` peer range also serves the
 basic ask tool, which works from `ai@5` on.
 
+## Durable agents with WorkflowAgent
+
+`WorkflowAgent` from `@ai-sdk/workflow` keeps an agent running across restarts, and on Vercel across deployments. With `pusharyWorkflowApproval`, the agent asks, sleeps until your user answers, up to 24 hours, and then continues. That leaves time for a phone call when they miss the push.
+
+```bash
+npm i @pushary/ai-sdk "@ai-sdk/workflow@^2.0.105" workflow@5 ai zod
+```
+
+It needs `@ai-sdk/workflow` 2.0.105 or later. Earlier versions ignore `toolApproval` and run the tool without asking.
+
+```ts
+import { WorkflowAgent } from '@ai-sdk/workflow'
+import { pusharyWorkflowApproval } from '@pushary/ai-sdk/workflow'
+
+export async function refundAgent(customerId: string, prompt: string) {
+  'use workflow'
+
+  const agent = new WorkflowAgent({
+    model: 'anthropic/claude-sonnet-5.5',
+    tools: { issueRefund, lookupOrder },
+    toolApproval: pusharyWorkflowApproval({
+      externalId: customerId,
+      tools: ['issueRefund'],
+      publicUrl: 'https://app.example.com',
+    }),
+  })
+  const { text } = await agent.generate({ prompt })
+  return text
+}
+```
+
+Create the gate inside your workflow function. It reads `PUSHARY_API_KEY` from the environment, so the key never enters the run's history.
+
+`publicUrl` is the public address of your app. With it, the agent continues as soon as your user answers. Without it, the run checks on a timer: after 5 seconds at first, then with growing gaps of up to 15 minutes. It takes no path. On Vercel, use your production domain. Deployment addresses are often protected, and then the answer waits for the timer. The callback only wakes the run, which reads the answer from Pushary itself, so a forged request approves nothing.
+
+| Option | What it does |
+|---|---|
+| `externalId` | Your own id for the person who decides, or a function of the tool call. Required. |
+| `tools` | Only ask about these tools. Without it, every tool call asks. |
+| `question`, `subject` | Build the question and the action details from the tool call. |
+| `expiresInSeconds` | How long they have, from 60 to 86400. Default 86400, one day. |
+| `publicUrl` | Continue at once when they answer. |
+| `policy`, `agentName`, `requireReachable`, `fallback` | The same as in `pusharyApproval`. |
+
+- A no, silence and a stopped agent all keep the tool from running, and the model reads why.
+- Every tool call gets its own question. A retried step never asks twice.
+- A stop from your Pushary dashboard is seen at the next check. With `publicUrl` that can take up to an hour, and the tool does not run meanwhile.
+- If the messages you pass in already contain an approved tool call, `WorkflowAgent` checks it twice, so the person is asked twice.
+- Outside Vercel, let waiting runs finish before you upgrade this package.
+- If Pushary refuses the question or stays unreachable for several minutes while asking, the run fails and the tool does not run.
+- If you cancel the run, the question stays on the phone until it expires. Its answer then does nothing.
+
 ## Runtime and approval boundaries
 
 Set `policy: false` when a person must always decide. A trusted `subject` resolver can provide the action target, parameters, and presentation. Recipient identity comes from your authenticated application, never from model-supplied arguments. With a `sessionId`, a replayed call keeps its review only while the recipient and complete proposed action remain identical.
 
-Run `npm run build` then `node examples/refund.mjs` for a real AI SDK 7 execution with simulated approval responses; `--live` enrolls your test phone while the refund remains simulated. This request-time gate is bounded by its timeout. For answers arriving later, persist the AI SDK's pending approval and messages in your application and resume them only after verifying the matching decision. This package does not add a durable runner.
+Run `npm run build` then `node examples/refund.mjs` for a real AI SDK 7 execution with simulated approval responses; `--live` enrolls your test phone while the refund remains simulated. This request-time gate is bounded by its timeout. For answers arriving later, persist the AI SDK's pending approval and messages in your application and resume them only after verifying the matching decision. For a durable runner, use [WorkflowAgent](#durable-agents-with-workflowagent).
 
 Version `0.3.0` requires server SDK 2.1. The basic ask tool retains `ai >=5` and Node.js 18 as its minimum metadata; follow the runtime requirements of your installed AI SDK version. The enforced `toolApproval` API requires AI SDK 7 and Node.js 22 or later. The delayed SQLite recipe needs Node.js 22.13 or later (tested on 24.3 with `ai@7.0.66`); the broader peer range is not a claim that every version was tested. Do not assume nested subagent tools support the same approval API. Upgrade alongside server SDK 2.1 and finish old pending operations on their original version, because approval keys now bind the full action.
 
