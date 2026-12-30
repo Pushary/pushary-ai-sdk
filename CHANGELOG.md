@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.6.1
+
+TypeScript projects that compile to CommonJS now get this package's CommonJS types. Before, `tsc` with `moduleResolution` `node16` or `nodenext` stopped with error TS1479. Use it with `@pushary/server` 2.30.2 or later, and keep `skipLibCheck` on, because the types of `ai` have the same problem. No code changes.
+
 ## 0.6.0
 
 `pusharyWorkflowApproval` from `@pushary/ai-sdk/workflow`: gate a `WorkflowAgent` on a real person. The run sleeps until they answer, up to 24 hours, and survives restarts. Needs `@ai-sdk/workflow` 2.0.105 or later, because earlier versions ignore `toolApproval` and run the tool without asking, and `workflow` 5. Nothing changes for existing imports, and `workflow` is an optional peer dependency.
